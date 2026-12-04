@@ -20,6 +20,7 @@ class AiBotServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         $this->injectSidebarMenu();
+        $this->registerDashboardCard();
     }
 
     protected function injectSidebarMenu(): void
@@ -30,5 +31,13 @@ class AiBotServiceProvider extends ServiceProvider
             $items[] = ['label' => 'Ai Bots', 'icon' => 'fa-brands fa-openai', 'route' => 'ai-bot.index'];
             config(['menu.sidebar.workspace.items' => $items]);
         }
+    }
+
+    protected function registerDashboardCard(): void
+    {
+        $cards = config('dashboard.cards', []);
+        $cards[] = 'ai-bot::dashboard-card';
+
+        config(['dashboard.cards' => $cards]);
     }
 }
