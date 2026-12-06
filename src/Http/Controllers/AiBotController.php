@@ -16,6 +16,9 @@ class AiBotController extends Controller
 {
     public function index(Request $request): View
     {
+        \Helper::checkEnJson([base_path('arrocy/ez-ai-bot/src'), base_path('arrocy/ez-ai-bot/resources')], 'ez-ai-bot');
+        \Helper::checkBrowserLang($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+
         $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
         ]);
