@@ -40,15 +40,15 @@ class AiBotController extends Controller
         ]);
 
         $aiBot = new AiBot($validated);
-        $aiBot->user()->associate(auth()->user());
+        $aiBot->user()->associate($request->user());
         $aiBot->save();
 
-        return redirect()->route('ai-bot.index')->with('success', __('Ai Bot created successfully.'));
+        return back()->with('success', __('Ai Bot created successfully.'));
     }
 
-    public function edit(AiBot $aiBot): View
+    public function edit(Request $request, AiBot $aiBot): View
     {
-        $this->authorizeOwner($aiBot);
+        $this->authorizeOwner($request, $aiBot);
 
         $allModels = config('ai-bot.models');
 
@@ -57,7 +57,7 @@ class AiBotController extends Controller
 
     public function update(Request $request, AiBot $aiBot): RedirectResponse
     {
-        $this->authorizeOwner($aiBot);
+        $this->authorizeOwner($request, $aiBot);
 
         $validated = $request->validate([
             'enabled' => ['required', 'boolean'],
@@ -76,20 +76,20 @@ class AiBotController extends Controller
         return redirect()->route('ai-bot.index')->with('success', __('Ai Bot updated successfully.'));
     }
 
-    public function toggle(AiBot $aiBot): RedirectResponse
+    public function toggle(Request $request, AiBot $aiBot): RedirectResponse
     {
-        $this->authorizeOwner($aiBot);
+        $this->authorizeOwner($request, $aiBot);
         $aiBot->update(['enabled' => ! $aiBot->enabled]);
 
         return back()->with('success', __('Ai Bot updated successfully.'));
     }
 
-    public function destroy(AiBot $aiBot): RedirectResponse
+    public function destroy(Request $request, AiBot $aiBot): RedirectResponse
     {
-        $this->authorizeOwner($aiBot);
+        $this->authorizeOwner($request, $aiBot);
         $aiBot->delete();
 
-        return redirect()->route('ai-bot.index')->with('success', __('Ai Bot deleted successfully.'));
+        return back()->with('success', __('Ai Bot deleted successfully.'));
     }
 
     public function bulkDelete(Request $request): RedirectResponse
@@ -99,23 +99,23 @@ class AiBotController extends Controller
             'ids.*' => ['required', 'integer', 'distinct'],
         ]);
 
-        DB::transaction(function () use ($validated): void {
+        DB::transaction(function () use ($validated, $request): void {
             AiBot::query()
-                ->where('user_id', auth()->id())
+                ->where('user_id', $request->user()->getAuthIdentifier())
                 ->whereIn('id', $validated['ids'])
                 ->delete();
         });
 
-        return redirect()->route('ai-bot.index')->with('success', __('Selected Ai Bots were deleted.'));
+        return back()->with('success', __('Selected Ai Bots were deleted.'));
     }
 
-    public function export(): StreamedResponse
+    public function export(Request $request): StreamedResponse
     {
         return \Helper::csvDownload(
             'aiBots.csv',
             ['id', 'user_id', 'enabled', 'name', 'avatar', 'apikey', 'provider', 'model', 'botname', 'system_prompt', 'created_at', 'updated_at'],
             AiBot::query()
-                ->where('user_id', auth()->id())
+                ->where('user_id', $request->user()->getAuthIdentifier())
                 ->orderBy('id')
                 ->cursor()
                 ->map(static fn (AiBot $aiBot): array => [
@@ -237,21 +237,21 @@ class AiBotController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($records): void {
+        DB::transaction(function () use ($records, $request): void {
             foreach ($records as $attributes) {
                 $aiBot = new AiBot($attributes);
-                $aiBot->user()->associate(auth()->user());
+                $aiBot->user()->associate($request->user());
                 $aiBot->save();
             }
         });
 
-        return redirect()->route('ai-bot.index')->with('success', __('Imported :count Ai Bots.', [
+        return back()->with('success', __('Imported :count Ai Bots.', [
             'count' => count($records),
         ]));
     }
 
-    private function authorizeOwner(AiBot $aiBot): void
+    private function authorizeOwner(Request $request, AiBot $aiBot): void
     {
-        abort_unless($aiBot->user_id === auth()->id(), 403, __('You are not the owner of this ai bot.'));
+        abort_unless($aiBot->user_id === $request->user()->getAuthIdentifier(), 403, __('You are not the owner of this ai bot.'));
     }
 }

@@ -10,7 +10,7 @@ Route::middleware(['web', 'auth', 'verified'])->prefix('ai-bot')->name('ai-bot.'
     Route::get('/export', [AiBotController::class, 'export'])->name('export');
     Route::get('/{aiBot}/edit', [AiBotController::class, 'edit'])->name('edit');
     Route::put('/{aiBot}', [AiBotController::class, 'update'])->name('update');
-    Route::get('/{aiBot}', [AiBotController::class, 'toggle'])->name('toggle');
+    Route::patch('/{aiBot}/toggle', [AiBotController::class, 'toggle'])->name('toggle');
     Route::delete('/{aiBot}', [AiBotController::class, 'destroy'])->name('destroy');
     Route::delete('/', [AiBotController::class, 'bulkDelete'])->name('bulk-destroy');
 });
