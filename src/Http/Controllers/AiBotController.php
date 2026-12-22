@@ -71,6 +71,8 @@ class AiBotController extends Controller
             'contain' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $validated['avatar'] = "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/{$validated['provider']}.png";
+
         $aiBot->update($validated);
 
         return redirect()->route('ai-bot.index')->with('success', __('Ai Bot updated successfully.'));

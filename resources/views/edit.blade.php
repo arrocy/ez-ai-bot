@@ -10,8 +10,10 @@
     </div>
 
     @php
-        $selectedProvider = old('provider', $aiBot->provider);
-        $selectedProvider = is_string($selectedProvider) ? $selectedProvider : $aiBot->provider;
+        $aiBotProvider = $aiBot->provider ?? 'openai';
+        $aiBot->avatar = "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/{$aiBotProvider}.png";
+        $selectedProvider = old('provider', $aiBotProvider);
+        $selectedProvider = is_string($selectedProvider) ? $selectedProvider : $aiBotProvider;
         $selectedModel = old('model', $aiBot->model);
         $selectedModel = is_string($selectedModel) ? $selectedModel : $aiBot->model;
         $providerModels = $allModels[$selectedProvider] ?? [];
@@ -33,7 +35,7 @@
                 <x-input name="avatar" id="edit-avatar" :value="$aiBot->avatar" label="Avatar" icon="fa-solid fa-image" />
                 <x-input name="botname" id="edit-botname" :value="$aiBot->botname" icon="fa-solid fa-robot" />
                 <x-input name="apikey" id="edit-apikey" :value="$aiBot->apikey" icon="fa-solid fa-key" />
-                <x-select name="provider" id="edit-provider" label="Provider" :value="$aiBot->provider">
+                <x-select name="provider" id="edit-provider" label="Provider" :value="$aiBotProvider">
                     @foreach (config('ai-bot.default') as $provider)
                     <option value="{{ $provider['provider'] }}" @selected($selectedProvider === $provider['provider'])>{{ $provider['provider'] }}</option>
                     @endforeach

@@ -50,10 +50,14 @@
                 </thead>
                 <tbody>
                     @forelse ($aiBots as $aiBot)
+                    @php
+                        $aiBotProvider = $aiBot->provider ?? 'openai';
+                        $aiBot->avatar = "https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/{$aiBotProvider}.png";
+                    @endphp
                         <tr>
                             <td><input class="form-check-input" type="checkbox" name="ids[]" value="{{ $aiBot->getKey() }}" aria-label="Select row"></td>
                             <td class="text-body-secondary"><div class="d-flex align-items-center gap-2"><x-avatar :src="$aiBot->avatar" :name="$aiBot->name" />{{ $aiBot->name }}</div></td>
-                            <td class="text-body-secondary">{{ $aiBot->provider }}</td>
+                            <td class="text-body-secondary">{{ $aiBotProvider }}</td>
                             <td class="text-body-secondary">{{ $aiBot->botname }}</td>
                             <td class="text-end text-nowrap">
                                 <button type="submit" form="toggle-ai-bot-{{ $aiBot->getKey() }}" class="btn btn-sm btn-outline-{{ $aiBot->enabled ? 'success' : 'secondary' }}" title="Ai Bot {{ $aiBot->enabled ? 'enabled' : 'disabled' }}. Click to change!" aria-label="Toggle enabled"><i class="fa-solid fa-toggle-{{ $aiBot->enabled ? 'on' : 'off' }}"></i></button>
