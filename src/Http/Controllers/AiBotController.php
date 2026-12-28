@@ -101,7 +101,7 @@ class AiBotController extends Controller
             'ids.*' => ['required', 'integer', 'distinct'],
         ]);
 
-        DB::transaction(function () use ($validated, $request): void {
+        DB::transaction(function () use ($request, $validated): void {
             AiBot::query()
                 ->where('user_id', $request->user()->getAuthIdentifier())
                 ->whereIn('id', $validated['ids'])
@@ -239,7 +239,7 @@ class AiBotController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($records, $request): void {
+        DB::transaction(function () use ($request, $records): void {
             foreach ($records as $attributes) {
                 $aiBot = new AiBot($attributes);
                 $aiBot->user()->associate($request->user());
